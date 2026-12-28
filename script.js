@@ -50,7 +50,26 @@ function centerLinkedSections() {
   }
 }
 
+// Point each download button straight at its file in the newest release.
+// Without GitHub's answer they keep their link to the release page.
+async function linkDownloads() {
+  const links = document.querySelectorAll('[data-asset]');
+  if (!links.length) return;
+  try {
+    const res = await fetch('https://api.github.com/repos/TuneZinc/releases/releases/latest');
+    if (!res.ok) return;
+    const { assets } = await res.json();
+    links.forEach((link) => {
+      const file = assets.find((asset) => asset.name.endsWith(link.dataset.asset));
+      if (file) link.href = file.browser_download_url;
+    });
+  } catch {
+    // Keep the release page links.
+  }
+}
+
 async function init() {
+  linkDownloads();
   const homePrefix = document.body.dataset.home === 'true' ? '' : 'index.html';
   await Promise.all([
     loadPartial('nav-mount', 'partials/nav.html', homePrefix),
