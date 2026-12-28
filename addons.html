@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Add-on Development — TuneZinc</title>
-<meta name="description" content="Build add-ons for TuneZinc — scripts triggered from the right-click menu that receive a JSON payload of the selected track, album, artist, or playlist." />
+<meta name="description" content="Build add-ons for TuneZinc — small programs that run from the right-click menu, in Search, on Home or by themselves, and can play songs, make playlists and more." />
 <link rel="icon" href="assets/logo/app_icon_32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,92 +19,276 @@
     <div class="section-head reveal" style="margin: 0 auto;">
       <span class="eyebrow">For developers</span>
       <h1>Building Add-ons</h1>
-      <p>An add-on is a script that runs from TuneZinc's right-click menu. It gets a JSON payload of the selected track, album, artist, or playlist over stdin — and can do whatever you want with it.</p>
+      <p>Small programs that extend TuneZinc: from the right-click menu, in Search, on your Home screen, or by themselves when something happens in the app.</p>
     </div>
   </div>
 </header>
 
 <section>
   <div class="wrap">
-    <div class="legal reveal">
+    <div class="legal">
 
-      <h2>Setup</h2>
-      <p>Add-ons live in <code>%USERPROFILE%\TuneZinc\addons\&lt;addon_name&gt;\</code>. Each add-on is its own subfolder containing a <code>manifest.json</code>. The app scans <code>TuneZinc/addons/*/manifest.json</code> when you click "Scan Add-ons" in Settings, and on first launch.</p>
+<p>An add-on is a small program TuneZinc runs from a right-click (or long-press) menu, or as you type in Search. TuneZinc hands it the songs, album, artist or playlist you clicked as JSON on its standard input, and the add-on can answer with a message, a link to open, or changes to make: play songs, make a playlist, or suggest new tags.</p>
 
-      <h2>manifest.json</h2>
-      <pre><code>{
-  "displayName": "Debug: Echo Payload",
-  "contexts": ["track", "tracks", "album", "artist", "playlist", "global"],
+<p>Add-ons run on Windows, Linux and macOS. Android and iOS can't run other programs, so they have no add-ons.</p>
+
+<h2 id="where-add-ons-live">Where add-ons live</h2>
+
+<p>One folder per add-on, inside the <code>TuneZinc/addons</code> folder in your home folder:</p>
+
+<div class="table-scroll"><table>
+<tr><th>System</th><th>Folder</th></tr>
+<tr><td>Windows</td><td><code>%USERPROFILE%\TuneZinc\addons\&lt;add-on&gt;\</code></td></tr>
+<tr><td>Linux, macOS</td><td><code>~/TuneZinc/addons/&lt;add-on&gt;/</code></td></tr>
+</table></div>
+
+<p>Each add-on folder holds a <code>manifest.json</code> and the script it runs. <strong>Settings › Add-ons › Open add-ons folder</strong> opens it (and creates it if needed). After adding or changing an add-on, press <strong>Reload add-ons</strong> there. A folder TuneZinc can't use is listed there with the reason.</p>
+
+<h2 id="manifestjson">manifest.json</h2>
+
+<pre><code>{
+  "displayName": "Search on YouTube",
+  "description": "Opens a YouTube search for the song in your browser.",
   "executable": "python",
-  "scriptPath": "echo_test.py"
+  "scriptPath": "youtube_search.py",
+  "contexts": ["track", "album"],
+  "version": "1.0",
+  "timeoutSeconds": 30,
+  "returns": ["openUrl", "message"]
 }</code></pre>
 
-      <table>
-        <tr><th>Field</th><th>Meaning</th></tr>
-        <tr><td><code>displayName</code></td><td>Shown in the context menu.</td></tr>
-        <tr><td><code>contexts</code></td><td>Where the add-on appears. Values: <code>track</code>, <code>tracks</code>, <code>album</code>, <code>artist</code>, <code>playlist</code>, <code>global</code>. A single string <code>"context": "track"</code> also works (legacy).</td></tr>
-        <tr><td><code>executable</code></td><td>Binary to run — <code>python</code>, or an absolute path to a bundled <code>.exe</code>.</td></tr>
-        <tr><td><code>scriptPath</code></td><td>Relative to the add-on's own folder. Must stay inside it — no <code>..</code>, no absolute paths. The scanner rejects violations and skips the add-on silently.</td></tr>
-      </table>
+<div class="table-scroll"><table>
+<tr><th>Key</th><th>Required</th><th>Meaning</th></tr>
+<tr><td><code>displayName</code></td><td>yes</td><td>The menu entry.</td></tr>
+<tr><td><code>description</code></td><td>no</td><td>What the add-on does, in a sentence or two (at most 1,000 characters). Shown under its name in <strong>Settings › Add-ons</strong> and in its info (i) button, which also lists, from the rest of the manifest, when it runs, what it is given and what it can do.</td></tr>
+<tr><td><code>executable</code></td><td>yes</td><td>The program that runs the script (see below).</td></tr>
+<tr><td><code>scriptPath</code></td><td>yes</td><td>The script, relative to the add-on folder. It must be inside it.</td></tr>
+<tr><td><code>contexts</code></td><td>yes, unless it has <code>triggers</code></td><td>Which menus show it: <code>track</code>, <code>tracks</code>, <code>album</code>, <code>artist</code>, <code>playlist</code>, <code>global</code>; <code>search</code> to run it as you type in Search (see <a href="#searching">Searching</a>); and <code>home</code> to add rows to Home (see <a href="#home-rows">Home rows</a>). A list, or one string.</td></tr>
+<tr><td><code>icon</code></td><td>no</td><td>An image in the add-on folder (<code>.png</code>, <code>.jpg</code>, <code>.gif</code>, <code>.webp</code>, <code>.bmp</code>), shown in menus, Settings and Search. A puzzle piece otherwise.</td></tr>
+<tr><td><code>version</code></td><td>no</td><td>Shown when asking to approve it.</td></tr>
+<tr><td><code>timeoutSeconds</code></td><td>no</td><td>How long a run may take before it is stopped. 60 by default, at most 600.</td></tr>
+<tr><td><code>returns</code></td><td>no</td><td>Everything the add-on's answer may do: any of <code>message</code>, <code>openUrl</code>, <code>searchResults</code>, <code>homeRow</code>, <code>queue</code>, <code>createPlaylist</code>, <code>updateTags</code>, <code>playback</code>, <code>queueEdit</code>, <code>playlistEdit</code>, <code>files</code>, <code>rate</code>, <code>notify</code>. Declare every one it uses, a message or a link too. See <a href="#the-answer">The answer</a> and <a href="#undeclared-actions">Undeclared actions</a>.</td></tr>
+<tr><td><code>triggers</code></td><td>no</td><td>Events that will run it by itself: <code>nowPlayingChanged</code>, <code>playbackStateChanged</code>, <code>trackFinished</code>, <code>trackSkipped</code>, <code>ratingChanged</code>, <code>queueChanged</code>, <code>libraryTracksAdded</code>, <code>libraryTracksRemoved</code>, <code>tagsEdited</code>, <code>scanFinished</code>, <code>playlistCreated</code>, <code>playlistChanged</code>, <code>playlistDeleted</code>, <code>appStarted</code>, <code>appClosing</code>, <code>deviceSynced</code>. An add-on with triggers needs no <code>contexts</code>.</td></tr>
+<tr><td><code>debounceMs</code></td><td>no</td><td>For triggers: how long events gather before one run with the latest, 500 by default, at most 60000.</td></tr>
+</table></div>
 
-      <h2>Run flow</h2>
-      <ol>
-        <li>User picks the add-on from the context menu.</li>
-        <li>App builds a JSON payload for the context (see below).</li>
-        <li>First run of a script — keyed by content hash, not path — pops a consent dialog the user must approve. Re-approval is required if the script content changes.</li>
-        <li>App spawns <code>executable scriptPath</code> (no shell), writes the payload to stdin as one line plus a newline, then closes stdin.</li>
-        <li>stdout/stderr stream live into the console view (Settings → running add-ons), capped at 300 lines / 2000 chars each.</li>
-        <li>Non-zero exit code → stderr is dumped to <code>error_out.txt</code> in the add-on folder.</li>
-        <li>If the add-on's entire stdout trims to a bare <code>http://</code> or <code>https://</code> URL, the app opens it in the default browser. Nothing else in stdout does anything — no <code>file://</code>, no custom schemes, deliberately blocked.</li>
-      </ol>
-      <p>So: read stdin, do work, optionally print exactly one URL to stdout for the app to open, and write everything else to your own file if you want to inspect it (or use the debug console).</p>
+<p>A manifest missing a required key is listed in <strong>Settings › Add-ons</strong> with the reason. Unknown keys are ignored.</p>
 
-      <h2>Payload shapes</h2>
-      <p>Stdin is always a single JSON blob. Each track object carries: <code>id/uuid, path, title, artist, album, albumArtPath, genre, recordingMbid, releaseMbid, bitrate, durationMs, year, trackNumber, discNumber, fileSizeBytes, isDeleted, createdAt</code> — <code>recommendationModelId</code> and <code>audioHash</code> are stripped before sending.</p>
+<p>So the manifest says it all: <strong>when it runs</strong> (<code>contexts</code>, <code>triggers</code>), <strong>what it is given</strong> (follows from those: see <a href="#what-the-add-on-receives">What the add-on receives</a>) and <strong>what it can do</strong> (<code>returns</code>). Its info (i) button in Settings shows all three.</p>
 
-      <h3><code>track</code> / <code>tracks</code> context</h3>
-      <pre><code>{ "tracks": [ {...track} ], "trackCount": 1 }</code></pre>
+<h3 id="how-executable-is-found">How <code>executable</code> is found</h3>
 
-      <h3><code>album</code> context</h3>
-      <pre><code>{ "albumName": "...", "albumArtist": "...", "tracks": [...], "trackCount": N }</code></pre>
+<p>TuneZinc starts the program directly, never through a shell, so shell features (pipes, <code>&amp;&amp;</code>, <code>.cmd</code> wrappers) don't work. In order:</p>
 
-      <h3><code>artist</code> context</h3>
-      <pre><code>{ "artistName": "...", "tracks": [...], "trackCount": N }</code></pre>
+<ol>
+  <li>A full path is used as is.</li>
+  <li>A path with a <code>/</code> or <code>\</code> is relative to the add-on folder.</li>
+  <li>A bare name (<code>python</code>, <code>node</code>) is looked up on <code>PATH</code> (with <code>PATHEXT</code> on Windows).</li>
+</ol>
 
-      <h3><code>playlist</code> context</h3>
-      <pre><code>{
-  "playlist": {
-    "id": .., "name": .., "description": ..,
-    "createdAt": .., "updatedAt": .., "lastListenedAt": ..,
-    "isPinned": .., "pinnedOrder": .., "trackCount": ..
-  },
-  "tracks": [...],
-  "trackCount": N
-}</code></pre>
+<p>If the program can't be found, the add-on can't be approved. On Windows, launchers on <code>PATH</code> that are really scripts (such as the <code>dart</code> shim) don't run. Give the real <code>.exe</code>.</p>
 
-      <h3><code>global</code> context</h3>
-      <p>Whatever's currently passed, or this fallback:</p>
-      <pre><code>{"volume":0.75,"playbackStatus":"playing","tracks":[],"trackCount":0}</code></pre>
+<h2 id="approval">Approval</h2>
 
-      <h2>Minimal script (Python)</h2>
-      <pre><code>import sys, json
+<p>The first time you run an add-on, TuneZinc shows what it is (name, version, program, script, folder, and what its <code>returns</code> allow) and asks before running it. The approval covers:</p>
 
-def main():
-    data = json.loads(sys.stdin.read())
-    # ... do work ...
-    print(json.dumps({"status": "success"}))  # or print a bare URL to open it
+<ul>
+  <li>the manifest (reformatting it doesn't matter, changing a value does);</li>
+  <li>every file in the add-on folder, by content;</li>
+  <li>the program it resolved to.</li>
+</ul>
 
-if __name__ == "__main__":
-    main()</code></pre>
-      <p>See <code>debug_echo/echo_test.py</code> — dumps the full payload to <code>debug_output.txt</code> next to the script, handy for checking the exact shape the app sends for a given context. <a href="assets/addons/debug_echo.7z">Download the debug_echo example add-on</a> (.7z).</p>
+<p>Any change asks again. The folder may hold at most 500 files and 50 MB, and no symbolic links. An add-on must therefore <strong>never write into its own folder</strong>: that would make it ask again on every run. Write elsewhere (a temp folder, your documents).</p>
 
-      <h2>Notes</h2>
-      <ul>
-        <li>No payload as a CLI arg — stdin only.</li>
-        <li>Keep stdout small and clean if you want the app's snackbar/URL-launch behavior to stay sane — dump big debug data to your own file instead.</li>
-        <li>The add-on folder is writable by the script (<code>error_out.txt</code>, any output files) — same permissions as the user running TuneZinc.</li>
-        <li>Only install or run add-ons from sources you trust — an add-on can do anything its script can do with your local permissions.</li>
-      </ul>
+<h2 id="what-the-add-on-receives">What the add-on receives</h2>
+
+<p>One line of JSON on standard input, then end of input. Every shape carries <code>tracks</code> (a list of songs) and <code>trackCount</code>:</p>
+
+<div class="table-scroll"><table>
+<tr><th>Context</th><th>Also</th></tr>
+<tr><td><code>track</code>, <code>tracks</code></td><td>nothing else</td></tr>
+<tr><td><code>album</code></td><td><code>albums</code>: a list of albums (see below); <code>albumName</code> and <code>albumArtist</code> repeat the first one, and <code>tracks</code> holds its songs</td></tr>
+<tr><td><code>artist</code></td><td><code>artists</code>: a list of <code>{"name": …}</code>; <code>artistName</code> repeats the first one. No songs: <code>tracks</code> is empty</td></tr>
+<tr><td><code>playlist</code></td><td><code>playlist</code>: <code>uuid</code>, <code>name</code>, <code>description</code>, <code>createdAt</code>, …</td></tr>
+<tr><td><code>global</code></td><td>nothing (<code>tracks</code> is empty)</td></tr>
+<tr><td><code>search</code></td><td><code>query</code>: what was typed (<code>tracks</code> is empty)</td></tr>
+<tr><td><code>home</code></td><td>nothing else: <code>tracks</code> is every song in the library</td></tr>
+</table></div>
+
+<p>Each album has <code>name</code>, <code>albumArtist</code> ("Various Artists" when the songs differ), whichever of <code>year</code>, <code>genre</code>, <code>releaseMbid</code> and <code>albumArtPath</code> all its songs agree on, and <code>tracks</code> and <code>trackCount</code>: the album's songs TuneZinc has (for a MusicBrainz album, its tracklist as songs not in the library).</p>
+
+<pre><code>{"albumName": "Help!", "albumArtist": "The Beatles",
+ "albums": [{"name": "Help!", "albumArtist": "The Beatles", "year": 1965, "genre": "Rock",
+             "tracks": [ … ], "trackCount": 14}],
+ "tracks": [ … ], "trackCount": 14}</code></pre>
+
+<p>Each song has the library's fields, including <code>uuid</code> (what the answer refers to), <code>title</code>, <code>artist</code>, <code>album</code>, <code>genre</code>, <code>year</code>, <code>trackNumber</code>, <code>discNumber</code>, <code>durationMs</code> and <code>localPath</code> (null for a song with no file on this device).</p>
+
+<p>Where each context appears:</p>
+
+<div class="table-scroll"><table>
+<tr><th>Context</th><th>Menus</th></tr>
+<tr><td><code>track</code></td><td>a song's menu, a MusicBrainz result's menu</td></tr>
+<tr><td><code>tracks</code></td><td>All songs, the unplayable-songs dialog</td></tr>
+<tr><td><code>album</code></td><td>an album's menu</td></tr>
+<tr><td><code>artist</code></td><td>an artist's page and menu</td></tr>
+<tr><td><code>playlist</code></td><td>a playlist's menu and page</td></tr>
+<tr><td><code>global</code></td><td>not offered in any menu yet</td></tr>
+<tr><td><code>home</code></td><td>no menu: rows on Home (see <a href="#home-rows">Home rows</a>)</td></tr>
+</table></div>
+
+<h2 id="searching">Searching</h2>
+
+<p>An add-on with <code>search</code> in <code>contexts</code> is listed under the add-on button in Search's top bar. Tick it under <strong>Run on these results</strong> to run it on the current search, or under <strong>Run automatically on every search</strong> to have it picked every time (remembered). A picked add-on runs at once, then one second after you stop typing (two letters or more), and gets:</p>
+
+<pre><code>{"context": "search", "query": "yesterday", "tracks": [], "trackCount": 0}</code></pre>
+
+<p>It answers with <code>searchResults</code>; they show in Search in their own section, under the add-on's name and icon. A newer search stops the run of the one before.</p>
+
+<pre><code>{"tunezinc": 1, "actions": [{"type": "searchResults", "results": [
+  {"title": "Yesterday", "artist": "The Beatles", "album": "Help!", "durationMs": 125000,
+   "artworkUrl": "https://…/cover.jpg", "url": "https://…", "file": "/home/me/Music/yesterday.mp3", "id": "…"}
+]}]}</code></pre>
+
+<p>Only <code>title</code> is required. Tapping a result opens its <code>url</code> (<code>http</code>/<code>https</code> only), or else adds its <code>file</code> (a full path to an audio file) to the library. Its menu can also add it to the library as a song with no file. At most 50 results.</p>
+
+<p>An add-on is never run before it is approved: its section asks first, with an <strong>Allow</strong> button. With no add-on that can search installed, the add-on button opens <strong>Settings › Add-ons</strong>.</p>
+
+<h2 id="home-rows">Home rows</h2>
+
+<p>An add-on with <code>home</code> in <code>contexts</code> adds rows of playlists to Home. It runs each time Home is built (at start-up, on <strong>Refresh</strong>, and when songs are added or removed), and gets every song in the library:</p>
+
+<pre><code>{"context": "home", "tracks": [ … ], "trackCount": 2400}</code></pre>
+
+<p>It answers with one <code>homeRow</code> action for each row: a <code>title</code> and its <code>playlists</code>, each one card in the row with a <code>name</code>, an optional <code>description</code> (shown under it; the song count otherwise) and the library songs among <code>trackUuids</code>, in order. Tapping a card opens its songs, to play or save as a playlist; nothing is saved by itself.</p>
+
+<pre><code>{"tunezinc": 1, "actions": [
+  {"type": "homeRow", "title": "Your decades", "playlists": [
+    {"name": "The 1970s", "description": "Songs from the 70s", "trackUuids": ["…", "…"]},
+    {"name": "The 1980s", "trackUuids": ["…"]}
+  ]}
+]}</code></pre>
+
+<ul>
+  <li>Home shows the add-on's last answer at once, and fills its rows with the new one when it lands. A linked device's Home shows the same rows.</li>
+  <li>Two of Home's first three rows are add-on rows (Quick picks is the third), then three of every five, at random places. With fewer add-on rows, Home's own rows fill the places. Rows you pin stay on top.</li>
+  <li>Only songs this device can play count; a playlist with none, and a row with no playlists left, aren't shown. At most 30 playlists a row.</li>
+  <li><code>homeRow</code> must be in <code>returns</code>: undeclared rows are never shown.</li>
+  <li>Until it is approved, the add-on has one row on Home with an <strong>Allow</strong> card, which asks to approve it and then runs it, and a <strong>Switch off</strong> card, which switches it off as <strong>Settings › Add-ons</strong> does.</li>
+</ul>
+
+<h2 id="running-by-itself">Running by itself</h2>
+
+<p>An add-on with <code>triggers</code> runs when those events happen, once you allow it with <strong>Allow…</strong> on its card in <strong>Settings › Add-ons</strong>. That dialog has a box for each event and for each ability in <code>returns</code> (opening links included; a message needs none): a triggered run may only use what is ticked, and <strong>does so without asking</strong> (tag changes too). Change the add-on and it asks again. Its card has a switch to pause it, and <strong>Recent automatic runs</strong> lists what the last runs did.</p>
+
+<ul>
+  <li>Events gather for <code>debounceMs</code>; then one run gets the latest. Events that list songs (<code>libraryTracksAdded</code>, <code>tagsEdited</code>, …) are merged, so a burst is one run with all the songs.</li>
+  <li>An add-on runs once at a time: events during a run give one more run after it. At most 30 runs a minute.</li>
+  <li>An add-on isn't started by the changes its own answer makes (a skip it asked for, a rating it set).</li>
+  <li>Changes that come from another device by sync start only <code>tagsEdited</code> (with <code>"source": "sync"</code>) and <code>deviceSynced</code>. Synced ratings, playlists and added or removed songs start nothing; listen for <code>deviceSynced</code> to catch them.</li>
+  <li><code>appClosing</code> is best effort: the app may be gone before the add-on finishes.</li>
+  <li>Android and iOS run no add-ons.</li>
+</ul>
+
+<p>A triggered run receives the usual shape with <code>"context": "event"</code>, the event's songs as <code>tracks</code> (up to 500), and the event:</p>
+
+<pre><code>{"context": "event", "tracks": [ … ], "trackCount": 1,
+ "event": {"type": "nowPlayingChanged", "at": "2026-10-23T18:04:11Z", "trackUuids": ["…"]}}</code></pre>
+
+<div class="table-scroll"><table>
+<tr><th>Event</th><th>Also in <code>event</code></th></tr>
+<tr><td><code>nowPlayingChanged</code>, <code>trackFinished</code>, <code>trackSkipped</code></td><td><code>trackUuids</code> (the song)</td></tr>
+<tr><td><code>playbackStateChanged</code></td><td><code>playing</code>, <code>trackUuids</code></td></tr>
+<tr><td><code>queueChanged</code></td><td><code>trackUuids</code> (the queue, in order), <code>currentIndex</code></td></tr>
+<tr><td><code>ratingChanged</code></td><td><code>trackUuids</code>, <code>rating</code> (<code>like</code>, <code>dislike</code>, <code>none</code>)</td></tr>
+<tr><td><code>libraryTracksAdded</code>, <code>libraryTracksRemoved</code></td><td><code>trackUuids</code></td></tr>
+<tr><td><code>tagsEdited</code></td><td><code>trackUuids</code>, <code>source</code> (<code>local</code>, <code>sync</code>, <code>musicBrainz</code>)</td></tr>
+<tr><td><code>scanFinished</code></td><td><code>processed</code></td></tr>
+<tr><td><code>playlistCreated</code></td><td><code>playlistUuid</code>, <code>name</code></td></tr>
+<tr><td><code>playlistChanged</code>, <code>playlistDeleted</code></td><td><code>playlistUuid</code></td></tr>
+<tr><td><code>deviceSynced</code></td><td><code>peerId</code></td></tr>
+<tr><td><code>appStarted</code>, <code>appClosing</code></td><td>nothing</td></tr>
+</table></div>
+
+<h2 id="running">Running</h2>
+
+<ul>
+  <li>The working folder is the add-on folder.</li>
+  <li>Standard output and error show live in <strong>Settings › Add-ons</strong> (the last 300 lines, each cut at 2,000 characters), where a run can also be stopped.</li>
+  <li>A run longer than <code>timeoutSeconds</code> is stopped, with everything it started.</li>
+  <li>When the add-on exits with a code other than 0, its error output is saved to <code>&lt;app data&gt;/logs/addons/&lt;name&gt;_error.txt</code>.</li>
+</ul>
+
+<h2 id="the-answer">The answer</h2>
+
+<p>TuneZinc reads the <strong>last non-empty line</strong> of standard output once the add-on exits with code 0. Print progress or logs on earlier lines if you like.</p>
+
+<pre><code>{"tunezinc": 1, "actions": [
+  {"type": "message", "text": "Found 12 matching songs"},
+  {"type": "queue", "mode": "next", "trackUuids": ["…", "…"]},
+  {"type": "createPlaylist", "name": "Late night", "description": "", "trackUuids": ["…"]},
+  {"type": "updateTags", "trackUuid": "…", "fields": {"title": "Yesterday", "year": 1965}},
+  {"type": "openUrl", "url": "https://example.com/…"}
+]}</code></pre>
+
+<div class="table-scroll"><table>
+<tr><th>Type</th><th>Needs in <code>returns</code></th><th>Does</th></tr>
+<tr><td><code>message</code></td><td><code>message</code></td><td>Shows <code>text</code> when the run ends.</td></tr>
+<tr><td><code>openUrl</code></td><td><code>openUrl</code></td><td>Opens an <code>http</code> or <code>https</code> link in the browser. Nothing else opens. Never from a search run.</td></tr>
+<tr><td><code>searchResults</code></td><td><code>searchResults</code></td><td>Songs found for a search: see <a href="#searching">Searching</a>. Ignored outside Search.</td></tr>
+<tr><td><code>homeRow</code></td><td><code>homeRow</code></td><td>A row of playlists on Home: see <a href="#home-rows">Home rows</a>. Ignored outside Home.</td></tr>
+<tr><td><code>queue</code></td><td><code>queue</code></td><td><code>mode</code> <code>play</code> (replace the queue), <code>next</code> or <code>end</code>, with the library songs among <code>trackUuids</code>.</td></tr>
+<tr><td><code>createPlaylist</code></td><td><code>createPlaylist</code></td><td>A new playlist <code>name</code> (optional <code>description</code>) of the library songs among <code>trackUuids</code>.</td></tr>
+<tr><td><code>updateTags</code></td><td><code>updateTags</code></td><td>Proposes <code>fields</code> for one song: <code>title</code>, <code>artist</code>, <code>album</code>, <code>genre</code> (text) and <code>year</code>, <code>trackNumber</code>, <code>discNumber</code> (whole numbers). TuneZinc lists every change and <strong>asks before applying any</strong>. It changes the library, not the file; writing tags to files stays a separate step in the app.</td></tr>
+<tr><td><code>playback</code></td><td><code>playback</code></td><td><code>command</code>: <code>skip</code>, <code>previous</code>, <code>pause</code>, <code>resume</code>, <code>seek</code> (with <code>positionMs</code>) or <code>volume</code> (with <code>volume</code>, 0 to 1).</td></tr>
+<tr><td><code>queueEdit</code></td><td><code>queueEdit</code></td><td><code>op</code>: <code>remove</code> (an <code>index</code>, or every entry of <code>trackUuids</code>), <code>move</code> (<code>from</code> and <code>to</code>, queue positions) or <code>clear</code>.</td></tr>
+<tr><td><code>playlistEdit</code></td><td><code>playlistEdit</code></td><td>Adds the library songs among <code>add</code> to, and removes those among <code>remove</code> from, the existing playlist <code>playlistUuid</code>.</td></tr>
+<tr><td><code>writeTags</code></td><td><code>files</code></td><td>Writes the library's details of <code>trackUuid</code> into its file.</td></tr>
+<tr><td><code>moveFile</code></td><td><code>files</code></td><td>Renames or moves the file of <code>trackUuid</code> to <code>to</code>, a path relative to the library folder (the extension stays). Never outside the library folder, never deletes; not on Android.</td></tr>
+<tr><td><code>rate</code></td><td><code>rate</code></td><td><code>rating</code>: <code>like</code>, <code>dislike</code> or <code>clear</code> for <code>trackUuid</code>.</td></tr>
+<tr><td><code>notify</code></td><td><code>notify</code></td><td>Shows <code>text</code> as a notification.</td></tr>
+</table></div>
+
+<p>Limits: at most 50 actions and 5,000 song ids per answer, text cut at 500 characters (playlist names at 200). Songs not in the library, malformed ids and unknown types are skipped, and the end-of-run message says how many parts were ignored.</p>
+
+<p><strong>Older add-ons:</strong> if the last line isn't such an answer, exit code 0 with a single <code>http(s)</code> URL as the whole output opens that URL, as before. That counts as <code>openUrl</code>.</p>
+
+<h3 id="undeclared-actions">Undeclared actions</h3>
+
+<p>An action whose type isn't declared in <code>returns</code> is never done silently. Run from a menu, TuneZinc asks first: <strong>Don't allow</strong>, <strong>Allow once</strong> or <strong>Always allow</strong>. Always allow makes it count as declared for that add-on from then on; the card in <strong>Settings › Add-ons</strong> lists what you always allow, and each can be taken back. Search shows undeclared results only after <strong>Show once</strong> or <strong>Always allow</strong> on the add-on's row. An automatic run has nobody to ask, so it skips them (unless always allowed), and it still only does what you ticked when allowing it.</p>
+
+<p>The card also lists each undeclared action the add-on tried, with the <code>returns</code> entry its author should add. Switch off <strong>Ask before actions its manifest doesn't declare</strong> to block them without asking.</p>
+
+<h2 id="managing-add-ons">Managing add-ons</h2>
+
+<p>Each add-on has a card in <strong>Settings › Add-ons</strong> with:</p>
+
+<ul>
+  <li><strong>On</strong>: switched off, it leaves every menu, Search and Home and never runs by itself; its files and approval stay.</li>
+  <li><strong>Ask before actions its manifest doesn't declare</strong>: see <a href="#undeclared-actions">Undeclared actions</a>.</li>
+  <li>For an add-on with <code>triggers</code>: <strong>Allow…</strong> / <strong>Permissions…</strong> and a pause switch.</li>
+  <li><strong>Delete</strong>: after you confirm, stops it if it is running and deletes its folder and every file in it from disk, with its approval and settings. Added again, it asks for approval again.</li>
+</ul>
+
+<h2 id="backups-and-sync">Backups and sync</h2>
+
+<p>Add-on folders stay on the device they were installed on: backups and device sync leave them out. Backups do include which add-ons you approved and what automatic add-ons may do, so restoring a backup on the same computer doesn't ask again. Device sync leaves approvals out.</p>
+
+<h2 id="examples">Examples</h2>
+
+<p>TuneZinc comes with these sample add-ons:</p>
+
+<ul>
+  <li><code>youtube-search</code>: opens a YouTube search for the clicked song, album or artist (the old one-URL answer, declared as <code>openUrl</code>).</li>
+  <li><code>bandcamp-search</code>: the same, on Bandcamp.</li>
+  <li><code>echo-payload</code>: shows what an add-on receives, as a message.</li>
+  <li><code>make-playlist</code>: makes a playlist of the clicked songs sorted by year, using <code>createPlaylist</code>.</li>
+  <li><code>now-playing-file</code>: runs by itself; writes the playing song to <code>now_playing.txt</code> for a stream overlay and notifies on skips.</li>
+  <li><code>search-music-folder</code>: runs in Search; finds audio files in your Music folder by name, with its own icon.</li>
+  <li><code>home-shelves</code>: adds rows to Home: a playlist for each decade in your library, and one for each of your biggest genres, using <code>homeRow</code>.</li>
+</ul>
+
+<p><strong>Settings › Add-ons › Install sample add-ons</strong> copies them into your add-ons folder, set to run with the Python 3 it finds (<code>python3</code>, <code>python</code> or <code>py</code>). It never replaces a folder that is already there, and never approves anything: each sample asks the first time it runs. They need Python 3.</p>
 
     </div>
   </div>

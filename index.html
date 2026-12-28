@@ -27,14 +27,14 @@
       </div>
       <div class="platform-badges">
         <span class="badge">Windows</span>
-        <span class="badge">Android</span>
+        <span class="badge">Android <em class="soon">Coming soon</em></span>
         <span class="badge">Linux</span>
         <span class="badge">macOS <em class="soon">Coming soon</em></span>
         <span class="badge">iOS <em class="soon">Coming soon</em></span>
       </div>
     </div>
     <div class="shot-placeholder hero-shot reveal has-shot">
-      <img src="assets/screens/playback.png" alt="TuneZinc Now Playing on desktop: album art beside synced lyrics, with the current line highlighted" width="1600" height="1240" />
+      <img src="assets/screens/playback.png" alt="TuneZinc Now Playing on desktop: album art beside the Song2Playlist target view, showing which playlists suit the song" width="1440" height="1080" />
     </div>
   </div>
 </header>
@@ -61,7 +61,7 @@
         </div>
         <h3>Smart, without the cloud</h3>
         <p>Type "happy 90s" and get a unique queue created from your own songs. Suggestions, playlists and radios are all worked out on your device, offline.</p>
-        <p class="tech-note">A built-in catalog of about 1.1 million songs tie your music together in unexpected ways while only taking up a few hundred MB of space.</p>
+        <p class="tech-note">A built-in catalog of about 786,000 songs ties your music together in unexpected ways while only taking up about 260 MB of space.</p>
       </div>
       <div class="why-card reveal">
         <div class="icon">
@@ -89,7 +89,7 @@
       <div class="feature-copy">
         <span class="eyebrow">Discovery</span>
         <h3>A Home screen that knows you</h3>
-        <p>The home screen gives you a unique way to see your music. It's based around the music you have, and how you listen to it, so everybody gets be offered a different selection. If you've got something in mind it is at your fingertips with search and the smart features. </p>
+        <p>The home screen gives you a unique way to see your music. It's based around the music you have, and how you listen to it, so everybody gets offered a different selection. If you've got something in mind, it is at your fingertips with search and the smart features.</p>
         <ul>
           <li>Mixes grown from your most loved songs</li>
           <li>Reminders about the music you might've forgotten</li>
@@ -110,13 +110,13 @@
           <li><strong>Create Radio:</strong> create a radio station from any song, artist, or just describe a vibe</li>
           <li><strong>Song2Playlist:</strong> shows songs that never made it to a playlist, one at a time, beside the playlists each would suit best</li>
           <li><strong>VibeSelector:</strong> pick a genre and a mood, such as "rock" and "energetic", and get the songs that fit</li>
-          <li><strong>aTracktion:</strong> find your playlists perfect match - swipe through songs and find the tracks that match</li>
+          <li><strong>aTracktion:</strong> find your playlist's perfect match - swipe through songs and find the tracks that match</li>
           <li><strong>Playlist splitter:</strong> turn one huge playlist into smaller ones by sound, genre, mood or decade</li>
           <li><strong>Playlist reorder:</strong> reorder playlists into a smooth flow so each song fits just right</li>
         </ul>
       </div>
       <div class="shot-placeholder feature-shot has-shot">
-        <img src="assets/screens/smartzinc.png" alt="Song2Playlist radar view showing an unfiled song and the playlists it would suit best" loading="lazy" />
+        <img src="assets/screens/smartzinc.png" alt="Generate radio screen: the description upbeat pop and the 50 songs it found" loading="lazy" />
       </div>
     </div>
 
@@ -133,7 +133,7 @@
         </ul>
       </div>
       <div class="shot-placeholder feature-shot has-shot">
-        <img src="assets/screens/now-playing.png" alt="Now Playing with the Song2Playlist tab open, showing which playlists the song is in" loading="lazy" />
+        <img src="assets/screens/now-playing.png" alt="Now Playing with synced lyrics beside the album art, the current line highlighted" loading="lazy" />
       </div>
     </div>
 
@@ -160,7 +160,9 @@
         <h3>Your devices, working together</h3>
         <p>Like a song on your phone, make a playlist on your laptop, and both devices show it. Likes, ratings and play history stay the same on every device you link, and a play on one counts on all of them.</p>
         <ul>
-          <li>Pull music between devices, such as from your desktop to your phone before a trip</li>
+          <li>Play songs that are on another of your devices, without copying them first</li>
+          <li>Pull music between devices before a trip, full size or as smaller copies to save space</li>
+          <li>Sync away from home too, over Tailscale</li>
           <li>Devices can optionally be used to remote control each other</li>
           <li>Move playback: hand the queue to another device and keep listening</li>
           <li>Friend Connect: share your library with a connected device without merging libraries</li>
@@ -190,11 +192,12 @@
       <div class="feature-copy">
         <span class="eyebrow">Extensibility</span>
         <h3>Built to be extended</h3>
-        <p>Add-ons appear in the right-click menu and can play songs, build playlists, suggest tag changes, search, and react when something happens in the app, such as a new song starting.</p>
+        <p>Add-ons appear in the right-click menu and can play songs, build playlists, suggest tag changes, search, add rows to your Home screen, and react when something happens in the app, such as a new song starting.</p>
         <ul>
           <li>Each add-on lists what it may do, and you approve it before it runs</li>
           <li>If an add-on's permissions change, it asks again</li>
-          <li>Example add-ons search YouTube and Bandcamp; a guide shows how to make your own</li>
+          <li>Install the sample add-ons from Settings, or follow <a href="addons.html">the guide</a> to make your own</li>
+          <li>Prefer a terminal? The optional <code>tunezinc</code> command line controls the app from scripts</li>
         </ul>
       </div>
       <div class="shot-placeholder feature-shot has-shot">
@@ -209,7 +212,7 @@
     <h4>Everywhere you are</h4>
     <ul class="platform-list">
       <li><span class="dot"></span>Windows</li>
-      <li><span class="dot"></span>Android</li>
+      <li><span class="dot"></span>Android <em class="soon">Coming soon</em></li>
       <li><span class="dot"></span>Linux</li>
       <li><span class="dot"></span>macOS <em class="soon">Coming soon</em></li>
       <li><span class="dot"></span>iOS <em class="soon">Coming soon</em></li>
@@ -224,8 +227,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
       <div>
-        <h3>Nothing goes online unless you say so</h3>
-        <p>Lyrics, song details, album art, tour dates and scrobbling each have their own switch, and all are off until you turn them on. Recommendations are worked out on your device, and device sync stays on your own network, encrypted.</p>
+        <h3>You decide what goes online</h3>
+        <p>Lyrics, song details, album art and scrobbling stay off until you turn them on, and tour dates are only looked up when you press the button. The Windows and Linux apps check GitHub once a day for a new version, which you can switch off. Recommendations are worked out on your device, and device sync goes straight between your own devices, encrypted.</p>
       </div>
     </div>
   </div>
@@ -235,9 +238,9 @@
   <div class="wrap">
     <img class="cta-logo" src="assets/logo/app_icon_512.png" alt="TuneZinc" />
     <h2>Ready to own your music again?</h2>
-    <p>TuneZinc is free on Windows, macOS and Linux, and about $5 on mobile. No ads, no subscription, and it runs entirely on your own devices. The download includes a built-in song catalog of about 331 MB.</p>
+    <p>TuneZinc is free on Windows and Linux. The Android app is coming soon to Google Play, for about $5. No ads, no subscription, and it runs entirely on your own devices. The download includes a built-in song catalog of about 260 MB.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#">Download TuneZinc</a>
+      <a class="btn btn-primary" href="https://github.com/TuneZinc/releases/releases/latest">Download for Windows or Linux</a>
     </div>
   </div>
 </section>

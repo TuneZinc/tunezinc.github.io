@@ -1058,3 +1058,29 @@ footer .wrap {
   height: 100%;
   object-fit: cover;
 }
+
+/* ---------- Add-on guide ---------- */
+.legal h2,
+.legal h3 {
+  scroll-margin-top: 92px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.legal td:first-child code {
+  white-space: nowrap;
+}
+
+/* Bullets sit beside the text, so links and bold words flow within it. */
+.feature-copy ul li {
+  display: block;
+  position: relative;
+  padding-left: 17px;
+}
+
+.feature-copy ul li::before {
+  position: absolute;
+  left: 0;
+}
