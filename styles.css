@@ -138,6 +138,11 @@ body::before {
   color: var(--violet-strong);
 }
 
+/* Phone menu only: wider screens have the Get TuneZinc button. */
+.nav-download {
+  display: none;
+}
+
 .nav-cta {
   display: inline-flex;
   align-items: center;
@@ -935,7 +940,8 @@ footer .wrap {
 
 .footer-links {
   display: flex;
-  gap: 22px;
+  flex-wrap: wrap;
+  gap: 12px 22px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1017,6 +1023,10 @@ footer .wrap {
     flex-direction: column;
     gap: 0;
     padding: 8px 0;
+  }
+
+  .nav-download {
+    display: list-item;
   }
 
   body.nav-open .nav-links a {
@@ -1114,4 +1124,9 @@ footer .wrap {
   margin: 0 0 10px;
   color: var(--text-dim);
   text-align: center;
+}
+
+/* Long code words wrap instead of widening the page on small phones. */
+.legal code {
+  overflow-wrap: break-word;
 }
